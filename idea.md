@@ -1,0 +1,6 @@
+Problem: ADHD adults frequently leave home without essential items (keys, wallet, phone, medication, charger), causing anxiety, lateness, and reliance on partners to repeatedly remind them who each forget items 3-4 times per week
+Who: ADHD adults who struggle with executive function during home-to-exit transitions, particularly in morning routines before work or appointments
+Today: They cope with sticky notes on the door, phone alarms, or nagging from partners/spouses; this causes daily anxiety, missed medication, forgotten chargers, and relationship friction from having to constantly cover for missed items
+Alternatives: 1) Todoist/Any.do - lack ADHD-optimized printable "by-the-door" format, streak motivation, and visual progress tracking; are generic task managers not focused on exit routines. 2) Physical sticky notes - lack digital tracking, streak counts, custom item management, and AI-powered suggestion for missing items
+Why this wins: Printable checklists designed specifically for "by-the-door" exit routines, with streak tracking that gamifies daily success, visual progress bars, custom item support, and an integrated Ollama/local AI endpoint that can suggest checklist items based on context, all without subscription fees or data sending
+VERDICT: BUILD

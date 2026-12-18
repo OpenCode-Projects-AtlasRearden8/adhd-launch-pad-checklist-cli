@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "launchpad"
+version = "1.0.0"
+description = "Printable by-the-door checklists for ADHD adults with streak tracking"
+readme = "README.md"
+requires-python = ">=3.8"
+license = {text = "MIT"}
+authors = [{name = "Asdale Dynamics, LLC"}]
+
+[project.scripts]
+launchpad = "launchpad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["launchpad*"]
