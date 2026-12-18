@@ -37,6 +37,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_show = sub.add_parser("show", help="Show a checklist for today")
     p_show.add_argument("name", help="Checklist name")
 
+    # export
+    p_export = sub.add_parser("export", help="Export printable checklist to stdout")
+    p_export.add_argument("name", help="Checklist name")
+
     # add
     p_add = sub.add_parser("add", help="Add an item to a checklist")
     p_add.add_argument("name", help="Checklist name")
@@ -78,6 +82,19 @@ def build_parser() -> argparse.ArgumentParser:
         "--model",
         default="llama3.2",
         help="Model to use (default: llama3.2)",
+    )
+
+    # config
+    p_config = sub.add_parser("config", help="Configure AI settings")
+    p_config.add_argument(
+        "--endpoint",
+        default=None,
+        help="OpenAI-compatible API endpoint (e.g. http://localhost:11434 for Ollama)"
+    )
+    p_config.add_argument(
+        "--model",
+        default=None,
+        help="Model name (e.g. llama3.2)"
     )
 
     return parser
@@ -219,6 +236,48 @@ def cmd_progress(storage: Storage, name: str) -> int:
     return 0
 
 
+def cmd_export(storage: Storage, name: str) -> int:
+    checklist = storage.load_checklist(name)
+    if checklist is None:
+        print(f"Checklist '{name}' not found.")
+        return 1
+    today = date.today().isoformat()
+    from .progress import render_checklist, render_progress_bar
+
+    total = len(checklist.items)
+    count = checklist.completion_count(today)
+    lines: list[str] = []
+    lines.append(f"By-the-Door Checklist: {checklist.name}")
+    lines.append(f"Date: {today}")
+    lines.append("-" * 40)
+    for item in checklist.items:
+        completed_today = item.id in checklist.completed_dates.get(today, [])
+        marker = "[x]" if completed_today else "[ ]"
+        lines.append(f"  {marker} {item.name}")
+    lines.append("-" * 40)
+    lines.append(f"Progress: {render_progress_bar(count, total)} ({count}/{total})")
+    lines.append("")
+    lines.append("---")
+    lines.append("Print this checklist and post it by your exit door.")
+    lines.append("Check off items as you grab them before leaving home.")
+    output = "\n".join(lines)
+    print(output)
+    return 0
+
+
+def cmd_config(storage: Storage, endpoint: str | None, model: str | None) -> int:
+    config = storage.load_config()
+    if endpoint is not None:
+        config["ai_endpoint"] = endpoint
+    if model is not None:
+        config["ai_model"] = model
+    storage.save_config(config)
+    endpoint = config.get("ai_endpoint", "http://localhost:11434")
+    model_name = config.get("ai_model", "llama3.2")
+    print(f"AI config saved: endpoint={endpoint}, model={model_name}")
+    return 0
+
+
 def cmd_suggest(storage: Storage, name: str, context: str, endpoint: str, model: str) -> int:
     checklist = storage.load_checklist(name)
     if checklist is None:
@@ -257,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
         "list": lambda: cmd_list(storage),
         "create": lambda: cmd_create(storage, args.name, args.no_defaults),
         "show": lambda: cmd_show(storage, args.name),
+        "export": lambda: cmd_export(storage, args.name),
         "add": lambda: cmd_add(storage, args.name, args.item),
         "remove": lambda: cmd_remove(storage, args.name, args.item),
         "check": lambda: cmd_check(storage, args.name, args.item),
@@ -264,6 +324,7 @@ def main(argv: list[str] | None = None) -> int:
         "streak": lambda: cmd_streak(storage, args.name),
         "progress": lambda: cmd_progress(storage, args.name),
         "suggest": lambda: cmd_suggest(storage, args.name, args.context, args.endpoint, args.model),
+        "config": lambda: cmd_config(storage, args.endpoint, args.model),
     }
 
     return commands[args.command]()

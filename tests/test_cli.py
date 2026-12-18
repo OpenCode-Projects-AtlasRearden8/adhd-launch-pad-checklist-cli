@@ -102,3 +102,42 @@ def test_cli_check_and_streak():
         assert "Streak" in f.getvalue()
     finally:
         teardown_cli_test(tmpdir, os.environ.get("HOME"))
+
+
+def test_cli_export():
+    """Test export command outputs printable checklist."""
+    tmpdir = setup_cli_test()
+    try:
+        main(["create", "exporttest"])
+        import io
+        from contextlib import redirect_stdout
+        f = io.StringIO()
+        with redirect_stdout(f):
+            main(["export", "exporttest"])
+        output = f.getvalue()
+        assert "By-the-Door Checklist" in output
+        assert "keys" in output
+        assert "wallet" in output
+        assert "phone" in output
+        assert "medication" in output
+        assert "charger" in output
+        assert "Progress:" in output
+        assert "Print this checklist" in output
+    finally:
+        teardown_cli_test(tmpdir, os.environ.get("HOME"))
+
+
+def test_cli_config():
+    """Test config command saves AI settings."""
+    tmpdir = setup_cli_test()
+    try:
+        import io
+        from contextlib import redirect_stdout
+        f = io.StringIO()
+        with redirect_stdout(f):
+            main(["config", "--endpoint", "http://localhost:1234", "--model", "mistral"])
+        output = f.getvalue()
+        assert "endpoint=http://localhost:1234" in output
+        assert "model=mistral" in output
+    finally:
+        teardown_cli_test(tmpdir, os.environ.get("HOME"))

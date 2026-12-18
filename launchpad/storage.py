@@ -1,9 +1,8 @@
-"""File-based JSON storage for checklists and streaks."""
+"""File-based JSON storage for checklists, streaks, and config."""
 
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Optional
 
@@ -21,6 +20,7 @@ class Storage:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self._checklists_file = self.data_dir / "checklists.json"
         self._streaks_file = self.data_dir / "streaks.json"
+        self._config_file = self.data_dir / "config.json"
 
     def _load_json(self, path: Path, default: dict) -> dict:
         if not path.exists():
@@ -97,3 +97,20 @@ class Storage:
             "last_completed": tracker.last_completed,
         }
         self._save_json(self._streaks_file, data)
+
+    def load_config(self) -> dict:
+        """Load AI/config settings from config.json."""
+        return self._load_json(self._config_file, {})
+
+    def save_config(self, config: dict) -> None:
+        """Save AI/config settings to config.json."""
+        existing = self.load_config()
+        existing.update(config)
+        self._save_json(self._config_file, existing)
+
+    def get_ai_settings(self) -> tuple[str, str]:
+        """Return (endpoint, model) from config or defaults."""
+        config = self.load_config()
+        endpoint = config.get("ai_endpoint", "http://localhost:11434")
+        model = config.get("ai_model", "llama3.2")
+        return endpoint, model
